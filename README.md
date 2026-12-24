@@ -1,0 +1,158 @@
+# FlipPlay • Demo Modul 6
+
+FlipPlay menggabungkan katalog anime, drama, manga, dan light novel dengan koleksi pribadi dan Creator Studio. Backend melanjutkan Laravel 13 dan JWT dari Modul 5. Antarmuka memakai React 18, Vite, React Router, dan `fetch`. Tidak ada layanan eksternal yang dibutuhkan saat demo.
+
+## Jalankan demo lokal
+
+Aktifkan MySQL di Laragon. Gunakan database `flipplay` dari Modul 5 yang sudah dikonfigurasi di `flipplay-api/.env`. Jika dependensi sudah terpasang, buka terminal di folder `Demo-FlipPlay` dan jalankan perintah berikut.
+
+```powershell
+node demo.mjs
+```
+
+Buka [FlipPlay](http://127.0.0.1:5173) di browser. API tersedia di [katalog JSON](http://127.0.0.1:8000/api/media). Biarkan terminal dan MySQL aktif. Tekan Ctrl+C di terminal untuk menghentikan API dan frontend. MySQL tetap dikelola melalui Laragon.
+
+Peluncur memeriksa koneksi MySQL dan status migrasi tanpa mengubah isi database. Jika MySQL dimatikan saat demo berjalan, halaman React yang sudah dimuat dapat tetap terlihat, tetapi permintaan data berikutnya akan gagal. Aktifkan kembali MySQL lalu muat ulang halaman.
+
+| Role    | Email                | Kata sandi |
+| ------- | -------------------- | ---------- |
+| user    | user@flipplay.com    | user12345  |
+| creator | creator@flipplay.com | creator123 |
+
+Akun ini khusus demo lokal. Pendaftaran selalu membuat akun `user`. Seeder melewati email yang sudah ada dan tidak mengganti kata sandinya.
+
+## Struktur folder
+
+| Lokasi                                     | Fungsi                                                                                          |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `flipplay-api/routes/api.php`              | Mendefinisikan endpoint publik, endpoint yang memerlukan JWT, dan akses khusus kreator.         |
+| `flipplay-api/app/Http/`                   | Berisi middleware pemeriksa role, aturan validasi, controller, dan resource untuk respons JSON. |
+| `flipplay-api/database/`                   | Memuat migrasi tabel dan seeder untuk akun demo serta media contoh.                             |
+| `flipplay-web/src/pages/`                  | Berisi halaman katalog, detail media, koleksi, autentikasi, dan Creator Studio.                 |
+| `flipplay-web/src/components/`             | Berisi komponen antarmuka yang dipakai bersama, termasuk navigasi dan pilihan jenis media.      |
+| `flipplay-web/src/context/AuthContext.jsx` | Mengelola sesi pengguna dan koleksi pribadi.                                                    |
+| `flipplay-web/src/lib/api.js`              | Mengatur alamat API, pengiriman JWT, upload, dan penanganan error HTTP.                         |
+| `demo.mjs`                                 | Menjalankan server Laravel dan Vite dari folder utama.                                          |
+| `FlipPlay.postman_collection.json`         | Berisi request yang bisa diimpor ke Postman untuk menguji API.                                  |
+
+## Instalasi di komputer lain
+
+Jika proyek dibagikan lewat Git, jalankan `git clone <URL-repositori>` dengan alamat repositori yang diberikan. Jika sudah memiliki salinan proyek, langsung buka folder utama yang berisi `demo.mjs`, `flipplay-api`, dan `flipplay-web`.
+
+Gunakan Laragon dengan MySQL, PHP 8.3 atau lebih baru yang sesuai dengan `composer.lock`, Composer 2, Node.js 22.12+ dan npm. Aktifkan ekstensi PHP standar Laravel, termasuk Fileinfo, mbstring, OpenSSL, PDO dan PDO MySQL. GD diperlukan untuk tes pembuat gambar.
+
+Untuk memasang dependensi, mulai di folder `Demo-FlipPlay`. Jika melanjutkan Modul 5, pertahankan `.env` beserta kunci asli.
+
+```powershell
+Set-Location flipplay-api
+composer install
+if (!(Test-Path .env)) {
+    Copy-Item .env.example .env
+    php artisan key:generate
+    php artisan jwt:secret --force
+}
+Set-Location ../flipplay-web
+npm ci
+Set-Location ..
+```
+
+Aktifkan MySQL di Laragon dan periksa `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE=flipplay`, `DB_USERNAME`, dan `DB_PASSWORD` di `flipplay-api/.env`. Untuk instalasi baru, buat database kosong `flipplay` terlebih dahulu melalui HeidiSQL atau phpMyAdmin, lalu jalankan langkah berikut **hanya untuk database baru**.
+
+```powershell
+Set-Location flipplay-api
+php artisan config:clear
+php artisan migrate --seed
+Set-Location ..
+```
+
+Untuk database lama, cek `php artisan migrate:status` di folder `flipplay-api`. Jika semua baris berstatus `Ran`, langsung jalankan `node demo.mjs` di folder utama. Jika ada migrasi tertunda, periksa database tujuan sebelum menjalankan `php artisan migrate`. Data contoh hanya diperlukan untuk instalasi baru. Peluncur membuat tautan `public/storage` bila belum ada.
+
+Jangan ikut mengumpulkan file `.env`, kunci rahasia, database lokal, `vendor`, `node_modules` atau tautan lokal `public/storage`.
+
+### Menjalankan backend dan frontend secara terpisah
+
+Kedua cara menggunakan MySQL dari konfigurasi Laravel yang sama. Hentikan peluncur terlebih dahulu dan biarkan MySQL Laragon aktif.
+
+**Terminal backend** dari folder proyek.
+
+```powershell
+Set-Location flipplay-api
+if (!(Test-Path public/storage)) { php artisan storage:link }
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+**Terminal frontend** dari folder proyek.
+
+```powershell
+Set-Location flipplay-web
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+npm run dev -- --host 127.0.0.1
+```
+
+- `flipplay-web/.env.example` menyediakan `VITE_API_BASE_URL=http://127.0.0.1:8000/api`. Seluruh request JSON dan multipart melalui `src/lib/api.js`. Mulai ulang Vite setelah mengganti nilai.
+- `flipplay-api/.env.example` menyediakan `APP_URL`, `FRONTEND_URL`, `JWT_SECRET`, dan `JWT_TTL` dalam menit. Di `config/cors.php`, alamat lokal port 5173 diizinkan untuk localhost maupun 127.0.0.1. Untuk alamat berbeda, set `FRONTEND_URL` ke origin frontend tanpa garis miring di akhir, lalu jalankan `php artisan config:clear`.
+- Jika gambar gagal dimuat, buka `thumbnail_url` dari respons API dan cek tautan `public/storage`. Pastikan `upload_max_filesize` minimal 2 MB dan `post_max_size` lebih dari 2 MB.
+
+## Urutan demonstrasi
+
+1. Buka **Daftar**, coba kirim isian kosong, lalu daftarkan email baru. Frontend memanggil register, kemudian login otomatis karena respons registrasi belum berisi token.
+2. Buka DevTools → Application → Local Storage untuk origin frontend. Tunjukkan `flipplay_token` dan `flipplay_role`. Pastikan menu Creator Studio tersembunyi. Coba simpan judul dan buka **Koleksi**.
+3. Ketik [URL Studio](http://127.0.0.1:5173/studio) langsung. Akun biasa dialihkan ke login. Masuk dengan akun kreator. Menu Studio muncul. Gunakan Postman untuk membuktikan bahwa Laravel juga menolak token user dengan 403.
+4. Buka **Creator Studio** lalu **Tambah media**. Kirim formulir kosong atau skor 12. Tunjukkan respons 422 dan pesan tiap kolom. Isi judul unik, pilih jenis, isi pembuat, skor 8.5, jumlah 12, dan genre `Drama, Adventure`.
+5. Unggah JPG, PNG, atau WebP maksimal 2 MB. Contoh tersedia di `flipplay-api/database/seeders/covers`. Periksa pratinjau, simpan, dan tunjukkan judul baru di urutan pertama. Di Network buka respons POST dan salin `data.thumbnail_url` ke tab baru.
+6. Ubah judul melalui detail media. Kembali ke Studio, coba batalkan penghapusan lalu hapus hanya media uji tadi.
+7. Saat masih login, hapus `flipplay_token` di DevTools. Tanpa reload, buka **Koleksi** atau klik ikon simpan. Server membalas 401. Aplikasi membersihkan sesi, membuka login, dan menampilkan pesan sesi berakhir.
+8. Masuk kembali, klik **Keluar**, lalu cek request logout dan hilangnya kedua kunci. Akses ulang Studio. Jalankan langkah terakhir Postman untuk menunjukkan bahwa token lama ditolak.
+
+## Pengujian
+
+Impor [Postman Collection](./FlipPlay.postman_collection.json) dan jalankan berurutan lewat Collection Runner. Atur working directory Postman ke folder `Demo-FlipPlay` agar file relatif dapat dibaca. Jika perlu, pilih ulang gambar pada request **Tambah media dengan sampul**. Variabel `baseUrl` sudah menunjuk ke API lokal. Login mengisi token otomatis. Setiap putaran membuat satu akun registrasi baru dan menghapus media uji yang dibuatnya. Jalankan hanya pada data lokal.
+
+```powershell
+Set-Location flipplay-api
+php -d extension=pdo_sqlite vendor/bin/phpunit
+Set-Location ../flipplay-web
+npm run build
+```
+
+Jika PDO SQLite sudah aktif, hilangkan `-d extension=pdo_sqlite`. Hanya PHPUnit yang memakai SQLite di memori agar pengujian tidak mengubah database MySQL Laragon. Daftar seluruh route dapat dilihat lewat `php artisan route:list --path=api`.
+
+## Referensi API
+
+Semua endpoint di bawah relatif terhadap `http://127.0.0.1:8000/api`. Kirim `Accept: application/json`. Untuk baris bertanda JWT, kirim `Authorization: Bearer <token>`. Nilai `{id}` adalah ID media.
+
+| Method | Endpoint             | Auth   | Role          | Deskripsi                                                                          |
+| ------ | -------------------- | ------ | ------------- | ---------------------------------------------------------------------------------- |
+| POST   | `/auth/register`     | Publik | Semua         | Buat user dari name, email, password minimal 8 karakter. Mengembalikan user (201). |
+| POST   | `/auth/login`        | Publik | Semua         | Kirim email dan password. Menerima token dan user beserta role.                    |
+| GET    | `/auth/me`           | JWT    | user, creator | Ambil profil untuk memulihkan sesi setelah reload.                                 |
+| POST   | `/auth/logout`       | JWT    | user, creator | Batalkan JWT yang sedang dipakai.                                                  |
+| GET    | `/media`             | Publik | Semua         | Katalog dengan filter dan pagination, 10 judul per halaman.                        |
+| GET    | `/media/{id}`        | Publik | Semua         | Detail media beserta daftar penyimpan.                                             |
+| GET    | `/collection`        | JWT    | user, creator | Daftar media milik akun yang login di `data.collection`.                           |
+| POST   | `/collection`        | JWT    | user, creator | Simpan media dengan body `{"media_id": 1}` (201).                                  |
+| DELETE | `/collection/{id}`   | JWT    | user, creator | Lepaskan media dari koleksi pribadi.                                               |
+| GET    | `/studio/media`      | JWT    | creator       | Lihat semua media yang bisa dikelola.                                              |
+| GET    | `/studio/media/{id}` | JWT    | creator       | Ambil data awal formulir edit.                                                     |
+| POST   | `/studio/media`      | JWT    | creator       | Tambah media termasuk sampul opsional (201).                                       |
+| PUT    | `/studio/media/{id}` | JWT    | creator       | Ganti data dengan semua kolom wajib.                                               |
+| PATCH  | `/studio/media/{id}` | JWT    | creator       | Ubah kolom tertentu dan, bila ada, ganti sampul.                                   |
+| DELETE | `/studio/media/{id}` | JWT    | creator       | Hapus media, file sampul dan relasi koleksi.                                       |
+
+**Pencarian dan pengurutan** berlaku untuk kedua daftar media. Contoh `GET /media?search=Violet&type=anime&aura=melancholy&sort=score&page=1`. Pilihan `aura` mencakup `energy` (Action, Adventure, Sports), `melancholy` (Drama, Romance), dan `binge` (minimal 24 unit). Kosongkan untuk semua. Pilihan `sort` mencakup `latest` (default), `score` dan `title`.
+
+**Data media** menggunakan `title` unik, `type` (`anime`, `drama`, `manga`, `light_novel`), `creator`, `score` (0–10), dan `units` (bilangan bulat minimal 1). Kolom opsional meliputi `genres[]` dan `thumbnail`. Gunakan multipart untuk file. Respons memuat `data.thumbnail_url`. Jika tanpa sampul, frontend membuat tampilan judul dengan CSS.
+
+**Respons yang perlu dikenali saat demo**
+
+| Status | Arti dan penanganan                                                                              |
+| ------ | ------------------------------------------------------------------------------------------------ |
+| 401    | Login gagal atau token tidak valid. Untuk endpoint terlindungi, hapus sesi dan arahkan ke login. |
+| 403    | Token valid tetapi role tidak berhak. Tampilkan pesan tanpa membatalkan sesi.                    |
+| 404    | Media atau relasi koleksi tidak ditemukan.                                                       |
+| 409    | Media sudah ada di koleksi.                                                                      |
+| 422    | Laravel mengembalikan `errors` per kolom. Contoh `errors.title[0]` untuk judul duplikat.         |
+
+## Aset
+
+Sampul contoh berasal dari berkas proyek Modul 5 dan disimpan di `flipplay-api/database/seeders/covers`. Ilustrasi kucing di katalog, halaman masuk, dan pendaftaran memakai [gambar asli dari codelab](./flipplay-web/public/reading-cat.png). Font DM Sans dan Bricolage Grotesque dibundel dari Fontsource, ikon dari Lucide.
