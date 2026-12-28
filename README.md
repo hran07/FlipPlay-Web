@@ -1,12 +1,15 @@
-# FlipPlay • Demo Modul 6
+# FlipPlay
 
-FlipPlay menggabungkan katalog anime, drama, manga, dan light novel dengan koleksi pribadi dan Creator Studio. Backend melanjutkan Laravel 13 dan JWT dari Modul 5. Antarmuka memakai React 18, Vite, React Router, dan `fetch`. Tidak ada layanan eksternal yang dibutuhkan saat demo.
+FlipPlay adalah katalog anime, drama, manga, dan light novel. Pengunjung dapat mencari judul, pengguna dapat menyimpan koleksi pribadi, dan kreator dapat mengelola katalog. Antarmuka React 18 menggunakan Vite, React Router, dan `fetch` untuk berkomunikasi dengan REST API Laravel 13. Data disimpan di MySQL dan akses akun menggunakan JWT.
+
+Untuk pemasangan pertama, ikuti [instalasi dan konfigurasi](#instalasi-di-komputer-lain). Jika proyek sudah terpasang, gunakan langkah di bawah.
 
 ## Jalankan demo lokal
 
-Aktifkan MySQL di Laragon. Gunakan database `flipplay` dari Modul 5 yang sudah dikonfigurasi di `flipplay-api/.env`. Jika dependensi sudah terpasang, buka terminal di folder `Demo-FlipPlay` dan jalankan perintah berikut.
+Aktifkan MySQL di Laragon. Pastikan `flipplay-api/.env` menunjuk ke database `flipplay`. Buka Command Prompt (CMD) dan jalankan perintah berikut. Sesuaikan lokasi folder jika proyek disimpan di tempat lain.
 
-```powershell
+```cmd
+cd /d "D:\Pemrograman Web\Praktikum\Demo-FlipPlay"
 node demo.mjs
 ```
 
@@ -20,6 +23,19 @@ Peluncur memeriksa koneksi MySQL dan status migrasi tanpa mengubah isi database.
 | creator | creator@flipplay.com | creator123 |
 
 Akun ini khusus demo lokal. Pendaftaran selalu membuat akun `user`. Seeder melewati email yang sudah ada dan tidak mengganti kata sandinya.
+
+## Fitur dan cara penggunaan
+
+| Fitur | Akses | Cara menggunakan |
+| --- | --- | --- |
+| Jelajahi katalog | Semua pengunjung | Buka **Jelajahi** dan pilih kartu media untuk melihat detailnya. Gunakan navigasi halaman jika hasil lebih dari 10 judul. |
+| Pencarian dan filter | Semua pengunjung | Ketik judul di kolom pencarian. Pilih suasana, jenis media, dan urutan hasil. Hapus kata kunci dan pilih **Semua** serta **Semua jenis** untuk menghilangkan filter. |
+| Pendaftaran dan login | Pengunjung | Pilih **Daftar**, isi nama, email baru, dan kata sandi minimal 8 karakter. Setelah pendaftaran berhasil, aplikasi otomatis masuk. Untuk akun yang sudah ada, pilih **Masuk**. |
+| Koleksi pribadi | User dan kreator | Klik ikon penanda pada kartu, lalu buka **Koleksi**. Klik kembali ikon yang aktif untuk mengeluarkan judul dari koleksi. Judul tetap tersedia di katalog. |
+| Tambah media dan sampul | Kreator | Buka **Creator Studio → Tambah media**. Isi judul unik, jenis, pembuat, skor 0–10, dan jumlah unit minimal 1. Genre dapat dipisahkan dengan koma. Jika perlu, pilih sampul JPG, PNG, atau WebP hingga 2 MB. Kirim formulir dan periksa katalog. |
+| Ubah media | Kreator | Di **Creator Studio**, pilih **Ubah** pada judul yang dimaksud, perbarui isian atau sampul, lalu simpan. |
+| Hapus media | Kreator | Di **Creator Studio**, pilih **Hapus** lalu **Ya, hapus**. Tindakan ini menghapus media dari katalog dan koleksi seluruh pengguna beserta sampulnya. |
+| Logout | User dan kreator | Pilih **Keluar** untuk mengakhiri sesi. Katalog publik tetap dapat dibuka. |
 
 ## Struktur folder
 
