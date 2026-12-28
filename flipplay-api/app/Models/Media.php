@@ -60,6 +60,11 @@ class Media extends Model
         };
     }
 
+    public function ratings()
+    {
+        return $this->hasMany(Rating::class);
+    }
+
     public function users()
     {
         return $this->belongsToMany(User::class);

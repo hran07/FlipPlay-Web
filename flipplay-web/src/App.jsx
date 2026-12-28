@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import Header from './components/Header.jsx';
 import Catalog from './pages/Catalog.jsx';
 import MediaDetail from './pages/MediaDetail.jsx';
+import Ratings from './pages/Ratings.jsx';
 import Collection from './pages/Collection.jsx';
 import AuthPage from './pages/AuthPage.jsx';
 import Studio from './pages/Studio.jsx';
@@ -41,6 +42,7 @@ export const router = createBrowserRouter([{
   children: [
     { index: true, element: <Catalog /> },
     { path: 'media/:id', element: <MediaDetail /> },
+    { path: 'rating', element: <Protected><Ratings /></Protected> },
     { path: 'koleksi', element: <Protected><Collection /></Protected> },
     { path: 'studio', element: <Protected creator><Studio /></Protected> },
     { path: 'studio/baru', element: <StudioEditor /> },

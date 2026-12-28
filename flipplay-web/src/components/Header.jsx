@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Bookmark, Compass, LogOut, Clapperboard } from 'lucide-react';
+import { Bookmark, Compass, LogOut, Clapperboard, Star } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 
 function MenuLink({ children, ...props }) {
@@ -31,6 +31,7 @@ export default function Header() {
               <Bookmark />Koleksi
             </Link>
           )}
+          {user && <MenuLink to="/rating"><Star />Rating</MenuLink>}
           {user?.role === 'creator' && <MenuLink to="/studio"><Clapperboard />Creator Studio</MenuLink>}
         </nav>
         <div className="account">

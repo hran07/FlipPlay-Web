@@ -37,6 +37,27 @@ Akun ini khusus demo lokal. Pendaftaran selalu membuat akun `user`. Seeder melew
 | Hapus media | Kreator | Di **Creator Studio**, pilih **Hapus** lalu **Ya, hapus**. Tindakan ini menghapus media dari katalog dan koleksi seluruh pengguna beserta sampulnya. |
 | Logout | User dan kreator | Pilih **Keluar** untuk mengakhiri sesi. Katalog publik tetap dapat dibuka. |
 
+## UAP — Rating pribadi
+
+User dan kreator yang sudah masuk dapat memberi satu rating per media. Buka **Jelajahi**, pilih judul, pilih bintang, lalu tekan **Simpan rating**. Buka **Rating** di navigasi untuk melihat daftar pribadi. Klik **Ubah rating**, pilih bintang lain lalu tekan **Simpan perubahan** atau **Batal**. Untuk menghapus, pilih **Hapus rating → Ya, hapus**. Perubahan juga bisa dilakukan di detail media.
+
+Skala rating adalah 1 (Sangat buruk), 2 (Buruk), 3 (Cukup), 4 (Baik), dan 5 (Sangat baik). Skor katalog tetap terpisah. Seluruh operasi yang diminta sudah diimplementasikan. Fitur ini tidak menghitung rata-rata, statistik, atau peringkat.
+
+Untuk proyek lama, aktifkan MySQL, masuk ke folder `flipplay-api`, lalu jalankan `php artisan migrate` sebelum memulai server. Migrasi membuat satu tabel `personal_ratings` dengan foreign key ke `users` dan `media`, serta indeks unik gabungan `user_id` dan `media_id`. Tabel lama bernama `ratings`, jika ada, tidak dipakai dan tidak diubah.
+
+Semua endpoint berikut memakai JWT. Kirim angka JSON sebagai bilangan bulat. Laravel mengambil pemilik dari sesi terautentikasi. Ganti ID contoh dengan ID dari respons API.
+
+| Method | Endpoint | Auth | Role | Deskripsi |
+| --- | --- | --- | --- | --- |
+| GET | `/api/ratings` | JWT | user, creator | Daftar rating pribadi beserta judul media (200). |
+| POST | `/api/ratings` | JWT | user, creator | Tambah dengan `{"media_id":1,"rating":4}` (201). |
+| PATCH | `/api/ratings/{id}` | JWT | user, creator | Ubah dengan `{"rating":5}` (200). Gunakan ID rating dari POST. |
+| DELETE | `/api/ratings/{id}` | JWT | user, creator | Hapus berdasarkan ID rating sendiri (200). |
+
+Impor [koleksi khusus UAP](./UAP-Rating.postman_collection.json) ke Postman. Jalankan 16 request secara berurutan pada server lokal dengan kedua akun demo. Pastikan ada satu media di halaman pertama yang belum dinilai akun user. Request 4 memilihnya otomatis. Jika tidak tersedia, tambahkan media uji dahulu. Request 6 menyimpan ID rating baru. Request 15 menghapus rating uji itu.
+
+Tunjukkan 401 tanpa token, 422 untuk pecahan atau nilai di luar rentang, 409 untuk duplikasi, dan 404 ketika akun kedua mencoba mengubah atau menghapus rating pertama. Daftar akun kedua tidak memuat rating akun pertama. Tes otomatis tersedia di `flipplay-api/tests/Feature/RatingTest.php`.
+
 ## Struktur folder
 
 | Lokasi                                     | Fungsi                                                                                          |

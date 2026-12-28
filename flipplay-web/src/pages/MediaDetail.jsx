@@ -3,12 +3,13 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, Pencil, Star } from 'lucide-react';
 import { api } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import Ratings from './Ratings.jsx';
 import { Cover, SaveButton, typeLabel } from '../components/MediaCard.jsx';
 
 export default function MediaDetail() {
   const { id } = useParams();
   const { state } = useLocation();
-  const { user } = useAuth();
+  const { user, ready } = useAuth();
   const [detail, setDetail] = useState(null);
   const [count, setCount] = useState(null);
   const [error, setError] = useState('');
@@ -52,6 +53,8 @@ export default function MediaDetail() {
             <SaveButton full media={media} disabled={count === null} onChange={(_, saved) => setCount((n) => Math.max(0, n + (saved ? 1 : -1)))} />
             {user?.role === 'creator' && <Link viewTransition to={`/studio/${id}/ubah`} className="btn secondary"><Pencil />Ubah media</Link>}
           </div>
+          {user ? <Ratings key={media.id} media={media} /> : ready &&
+            <Link className="back" style={{ marginTop: '1rem' }} to="/masuk" state={{ from: '/media/' + media.id }}>Masuk untuk memberi rating</Link>}
         </div>
       </div>
     </article>
